@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Engineering Build Guide</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+} </style>
+  <style type="text/css">@page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+html { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1e293b; }
+body { max-width: none; margin: 0; padding: 0; }
+h1 { font-size: 22pt; color: #064e3b; border-bottom: 3px solid #10b981; padding-bottom: 4pt; margin-top: 0; }
+h2 { font-size: 16pt; color: #065f46; border-bottom: 1.5px solid #a7f3d0; padding-bottom: 3pt; margin-top: 22pt; break-before: page; }
+h2:first-of-type { break-before: avoid; }
+h3 { font-size: 12.5pt; color: #4c1d95; margin-top: 16pt; }
+h4 { font-size: 11pt; color: #334155; margin-top: 12pt; }
+h2, h3, h4 { break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.8pt; background: #f1f5f9; padding: 0 2pt; border-radius: 3px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 8pt 10pt; border-radius: 6px; font-size: 8.2pt; line-height: 1.35; white-space: pre-wrap; word-break: break-word; break-inside: avoid; }
+pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 9pt; break-inside: avoid; }
+th { background: #ecfdf5; color: #064e3b; text-align: left; }
+th, td { border: 1px solid #cbd5e1; padding: 3pt 6pt; vertical-align: top; }
+tr:nth-child(even) td { background: #f8fafc; }
+blockquote { margin: 8pt 0; padding: 6pt 10pt; border-left: 4px solid #8b5cf6; background: #f5f3ff; color: #3b0764; break-inside: avoid; }
+blockquote p { margin: 2pt 0; }
+a { color: #047857; text-decoration: none; }
+hr { border: none; border-top: 1px solid #e2e8f0; margin: 14pt 0; }
+
+pre .kw, pre .cf { color: #c4b5fd; } pre .st, pre .ss { color: #86efac; } pre .co { color: #94a3b8; font-style: italic; }
+pre .dv, pre .fl, pre .dt { color: #fcd34d; } pre .fu { color: #7dd3fc; } pre .bu { color: #f9a8d4; }
+</style>
+</head>
+<body>
+<h1 id="engineering-build-guide-quantum-inspired-traffic-route-optimizer">Engineering
+Build Guide: Quantum-Inspired Traffic Route Optimizer</h1>
+<p><strong>From an empty folder to a working prototype, and
+understanding why every piece is there</strong></p>
+<blockquote>
+<p><strong>Who this is for:</strong> a 2nd/3rd-year engineering student
+who knows basic Python and JavaScript and has seen arrays, loops and
+functions, but has not necessarily built a full-stack app or studied
+optimisation.</p>
+<p><strong>How to use it:</strong> read Part 1 and Part 2 once for
+intuition. Then follow Part 3 milestone by milestone, keeping the real
+repository open beside you. Every function name, file path and number in
+this guide matches the actual code. Part 4 gives you experiments to try
+and the questions you&#39;ll be asked in a viva.</p>
+</blockquote>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li><a href="#1-problem-statement--algorithmic-intuition-the-why">Problem
+statement and algorithmic intuition (the &quot;why&quot;)</a></li>
+<li><a href="#2-system-architecture--tech-stack-rationale">System
+architecture and tech-stack rationale</a></li>
+<li><a href="#3-step-by-step-build-roadmap-from-empty-folder-to-working-prototype">Step-by-step
+build roadmap</a></li>
+<li><a href="#4-hands-on-experiments--vivapresentation-qa">Hands-on
+experiments and viva Q&amp;A</a></li>
+</ol>
+<hr />
+<h2 id="1-problem-statement-and-algorithmic-intuition-the-why">1.
+Problem Statement and Algorithmic Intuition (The &quot;Why&quot;)</h2>
+<h3 id="11-the-problem-ps-no-p7">1.1 The problem (PS No. P7)</h3>
+<blockquote>
+<p><em>Quantum-Inspired Intelligent Traffic Route Optimization in
+Transportation Systems Using Metaheuristic Optimization</em></p>
+</blockquote>
+<p>A courier van starts at a depot near <strong>RNSIT,
+Channasandra</strong>, must visit <strong>10 delivery stops</strong>
+across South/West Bengaluru (Uttarahalli, Banashankari, Jayanagar,
+Kengeri, RR Nagar, Nayandahalli, Hosakerehalli, JP Nagar,
+Padmanabhanagar, Chikkalasandra), and then return to the depot.</p>
+<p><strong>Question:</strong> in what order should it visit them to
+spend the least time on the road, given that some junctions
+(Nayandahalli, Banashankari TTMC, Kanakapura Road…) jam badly at peak
+hour?</p>
+<p>The driver usually decides by habit. In our dataset, the driver&#39;s
+order goes from Jayanagar straight to Kengeri: a 14.3 km, 55-minute trip
+across the whole city in the middle of the route. Our optimizer removes
+crossings like that and saves about <strong>30% of the distance and 76
+minutes per trip</strong>.</p>
+<h3 id="12-why-not-just-try-every-order-np-hardness">1.2 Why not just
+try every order? (NP-hardness)</h3>
+<p>This is the <strong>Travelling Salesperson Problem (TSP)</strong>.
+With the depot plus <em>n</em> stops we have <em>N</em> = <em>n</em> + 1
+nodes. Fix the depot as the start, and remember that a tour and its
+reverse have the same length. That leaves</p>
+<pre><code>number of distinct tours = (N − 1)! / 2 = n! / 2</code></pre>
+<p>Even if your laptop could evaluate <strong>one million tours per
+second</strong>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Stops <em>n</em></th>
+<th style="text-align: right;">Tours <em>n</em>!/2</th>
+<th style="text-align: right;">Time to check all of them</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0.00006 s</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>10</strong> (our dataset)</td>
+<td style="text-align: right;">1,814,400</td>
+<td style="text-align: right;">1.8 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">653,837,184,000</td>
+<td style="text-align: right;">7.6 days</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">1.2 × 10¹⁸</td>
+<td style="text-align: right;">≈ 38,500 years</td>
+</tr>
+<tr>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">1.3 × 10³²</td>
+<td style="text-align: right;">≈ 4 × 10¹⁸ years (the universe is ≈ 1.4 ×
+10¹⁰ years old)</td>
+</tr>
+<tr>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">4.2 × 10⁸¹</td>
+<td style="text-align: right;">more tours than atoms in the observable
+universe</td>
+</tr>
+</tbody>
+</table>
+<p>The count grows <strong>factorially</strong>. TSP is
+<strong>NP-hard</strong>: no algorithm is known that guarantees the
+optimal tour in time polynomial in <em>n</em>. Real logistics systems
+therefore use <strong>heuristics</strong>, which are fast and good but
+not guaranteed optimal, and <strong>metaheuristics</strong>, which are
+general strategies for searching huge spaces cleverly. That is the gap
+this project fills.</p>
+<blockquote>
+<p>💡 <strong>Engineering takeaway:</strong> &quot;Correct but too slow&quot; is a
+real failure mode. For 10 stops brute force is still feasible, which is
+why we can <em>validate</em> our answer. At 20+ stops, intelligent
+search is the only option.</p>
+</blockquote>
+<h3 id="13-the-cost-matrix-what-are-we-minimising">1.3 The cost matrix:
+what are we minimising?</h3>
+<p>Before comparing algorithms we need one number for &quot;how bad is
+driving from stop <em>i</em> to stop <em>j</em>&quot;. The code builds an
+<em>N</em>×<em>N</em> matrix in <code>CostModel.__post_init__()</code>
+(<code>backend/optimizer.py</code>) from three ingredients:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>d</em>ᵢⱼ</td>
+<td>road distance (km)</td>
+<td>OSRM Table API (real roads); fallback: straight-line distance ×
+1.35</td>
+</tr>
+<tr>
+<td><em>f</em>ᵢⱼ</td>
+<td>free-flow driving time (min)</td>
+<td>OSRM duration × 1.6 (van calibration); fallback: <em>d</em>ᵢⱼ ÷ 30
+km/h</td>
+</tr>
+<tr>
+<td><em>c</em>ᵢⱼ</td>
+<td>congestion factor (≥ 1)</td>
+<td>Our model of 9 Bengaluru choke points (§3.3)</td>
+</tr>
+</tbody>
+</table>
+<p>They combine as:</p>
+<pre><code>real travel time:      t_ij = f_ij × c_ij
+solver cost:           w_ij = f_ij × (1 + λ·(c_ij − 1))        λ = &quot;Traffic penalty weight&quot; slider
+route cost:            C(π) = w(depot, π1) + w(π1, π2) + … + w(πn, depot)</code></pre>
+<p>λ lets the planner decide how much to care about traffic:</p>
+<ul>
+<li><strong>λ = 0:</strong> ignore jams completely.</li>
+<li><strong>λ = 1:</strong> <code>w = t</code>, the real congested
+time.</li>
+<li><strong>λ = 2:</strong> treat every minute of jam as two minutes,
+which makes the planner jam-averse.</li>
+</ul>
+<p><strong>A tiny worked example (3 stops + depot, made-up
+numbers):</strong></p>
+<pre><code>          D     A     B     C
+    D  [  0     8    12    10 ]
+    A  [  8     0     5    14 ]          route D→A→B→C→D = 8 + 5 + 9 + 10 = 32
+    B  [ 12     5     0     9 ]          route D→A→C→B→D = 8 + 14 + 9 + 12 = 43
+    C  [ 10    14     9     0 ]          route D→B→A→C→D = 12 + 5 + 14 + 10 = 41</code></pre>
+<p>With 3 stops there are only 3!/2 = 3 distinct tours, so you can check
+them by hand. The best is D→A→B→C→D = 32. Every solver below is just a
+different strategy for finding the cheapest route through such a matrix
+when you <em>can&#39;t</em> check them all.</p>
+<h3 id="14-three-strategies-we-implemented">1.4 Three strategies we
+implemented</h3>
+<h4 id="strategy-1-manual-sequence-baseline">Strategy 1: Manual sequence
+(baseline)</h4>
+<p>The driver&#39;s own order, stops 1 → 10 as listed in
+<code>PRESET_STOPS</code>. No algorithm is involved; we simply add up
+the matrix entries along that order. It exists so we can measure how
+much the algorithms improve on a human.</p>
+<h4 id="strategy-2-greedy-nearest-neighbour">Strategy 2: Greedy nearest
+neighbour</h4>
+<p><code>greedy_nearest_neighbour(cost)</code>: always drive to the
+cheapest unvisited stop next.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> greedy_nearest_neighbour(cost):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    tour, unvisited <span class="op">=</span> [<span class="dv">0</span>], <span class="bu">set</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(cost)))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> unvisited:</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        last <span class="op">=</span> tour[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        nxt <span class="op">=</span> <span class="bu">min</span>(unvisited, key<span class="op">=</span><span class="kw">lambda</span> j: cost[last, j])   <span class="co"># closest remaining stop</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        tour.append(nxt)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        unvisited.remove(nxt)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> tour <span class="op">+</span> [<span class="dv">0</span>]                                        <span class="co"># return to depot</span></span></code></pre></div>
+<ul>
+<li><strong>Speed:</strong> O(<em>n</em>²). It takes 0.02 ms for our
+dataset.</li>
+<li><strong>Why it gets trapped:</strong> greedy never revisits a
+decision. Early on, close stops are always available, so the first steps
+look excellent. By the end, only the stops it skipped are left, and they
+are usually far apart. In our data, greedy leaves
+<strong>Kengeri</strong> and <strong>JP Nagar</strong>, which sit at
+opposite ends of the map, until last, so it pays for two long cross-city
+legs. Result: 52.0 km, versus 38.1 km for the best route.</li>
+</ul>
+<p>This is a <strong>local optimum</strong> in the everyday sense: every
+individual choice looked best when it was made, but the sum is poor.</p>
+<h4 id="strategy-3-quantum-inspired-metaheuristic-sqa--or-tools-check">Strategy
+3: Quantum-inspired metaheuristic (SQA) + OR-Tools check</h4>
+<p><code>simulated_quantum_annealing(...)</code>, followed by
+<code>two_opt_polish(...)</code>, then
+<code>ortools_solve(...)</code>.</p>
+<p>The idea, in plain words:</p>
+<ol type="1">
+<li>Start from the greedy route.</li>
+<li>Keep proposing small edits (&quot;moves&quot;) to the route:
+<ul>
+<li><strong>2-opt:</strong> pick two positions and
+<strong>reverse</strong> the stops between them. This removes a
+crossing.</li>
+<li><strong>Or-opt</strong> (a restricted 3-opt): cut out a block of 1–3
+consecutive stops and <strong>re-insert</strong> it elsewhere, possibly
+reversed.</li>
+</ul></li>
+<li>Always accept edits that make the route cheaper. Sometimes accept
+edits that make it <em>worse</em>, because that&#39;s how you climb out of a
+local minimum.</li>
+<li>Run <strong>12 copies</strong> (replicas) of the route at once and
+gradually force them to agree. This is the &quot;quantum&quot; part (§1.5).</li>
+<li>At the end, check the answer with <strong>Google OR-Tools</strong>,
+an industrial routing solver. If OR-Tools found something cheaper, use
+its route (the <strong>hybrid</strong>).</li>
+</ol>
+<pre><code>       2-opt (reverse a segment)                Or-opt (move a block)
+
+   D → 1 → [2 → 3 → 4] → 5 → D            D → 1 → [2 → 3] → 4 → 5 → D
+   D → 1 → [4 → 3 → 2] → 5 → D            D → 1 → 4 → 5 → [2 → 3] → D
+   removes edges 1-2, 4-5                 removes 1-2, 3-4, 5-D
+   adds    edges 1-4, 2-5                 adds    1-4, 5-2, 3-D</code></pre>
+<p><strong>Results on our dataset (peak traffic ON, real
+roads):</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">Manual</th>
+<th style="text-align: right;">Greedy</th>
+<th style="text-align: right;">SQA + OR-Tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distance</td>
+<td style="text-align: right;">54.62 km</td>
+<td style="text-align: right;">52.02 km</td>
+<td style="text-align: right;"><strong>38.08 km</strong></td>
+</tr>
+<tr>
+<td>Drive time</td>
+<td style="text-align: right;">262.4 min</td>
+<td style="text-align: right;">223.9 min</td>
+<td style="text-align: right;"><strong>186.7 min</strong></td>
+</tr>
+<tr>
+<td>Solver time</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">0.02 ms</td>
+<td style="text-align: right;">245 ms</td>
+</tr>
+</tbody>
+</table>
+<p>OR-Tools returns the <strong>same</strong> route (0.00% gap), which
+tells us we found the optimum for this instance.</p>
+<h3 id="15-qubo-and-ising-energy-intuition-approachable-version">1.5
+QUBO and Ising energy intuition (approachable version)</h3>
+<p><strong>Step 1: turn routing into 0/1 variables.</strong> Let
+<em>x</em>ᵥ,ₚ = 1 if stop <em>v</em> is visited at position <em>p</em>,
+and 0 otherwise. For 10 stops and 10 positions that&#39;s 100 binary
+variables, arranged like a permutation matrix (exactly one 1 in every
+row and every column).</p>
+<p><strong>Step 2: write the cost as a quadratic function of those
+bits.</strong> This is a <strong>QUBO</strong> (Quadratic Unconstrained
+Binary Optimisation):</p>
+<pre><code>H(x) =  A · Σ_v (1 − Σ_p x_v,p)²          ← penalty if a stop is visited ≠ 1 time
+      + A · Σ_p (1 − Σ_v x_v,p)²          ← penalty if a slot has ≠ 1 stop
+      + B · Σ_u,v  w_uv · Σ_p x_u,p · x_v,p+1     ← pay w_uv when v directly follows u</code></pre>
+<p>The minimum of <em>H</em> is the best valid tour. It&#39;s &quot;quadratic&quot;
+because the travel term multiplies pairs of bits.</p>
+<p><strong>Step 3: from bits to spins (Ising model).</strong> Physicists
+write bits as spins σ = ±1 using <em>x</em> = (1 + σ)/2. The QUBO
+becomes an <strong>Ising Hamiltonian</strong>, which is an energy
+function:</p>
+<pre><code>H_P = Σ_i h_i σ_i  +  Σ_i&lt;j J_ij σ_i σ_j</code></pre>
+<p>Now &quot;find the best route&quot; means &quot;find the lowest-energy state of a
+magnet&quot;. Picture an <strong>energy landscape</strong>: a mountain range
+where each point is a route and height is cost. Congested legs are steep
+ridges and good routes are deep valleys.</p>
+<p><strong>Step 4: why &quot;quantum&quot; helps, in principle.</strong></p>
+<ul>
+<li>A <em>classical</em> ball (simulated annealing, or greedy plus local
+search) has to roll <strong>over</strong> a ridge to leave a valley,
+which needs a big random kick.</li>
+<li>A <em>quantum</em> particle can <strong>tunnel through</strong> a
+ridge if it is thin enough.</li>
+</ul>
+<p>A <strong>quantum annealer</strong> adds a &quot;transverse field&quot; Γ that
+makes tunnelling possible, then slowly turns it off:</p>
+<pre><code>H(s) = H_P  −  Γ(s) · Σ_i σ_i^x          Γ: large → 0</code></pre>
+<ul>
+<li><strong>Large Γ:</strong> the system is in many routes at once
+(superposition) and explores freely.</li>
+<li><strong>Γ → 0:</strong> it settles into a single low-energy
+route.</li>
+</ul>
+<p><strong>Step 5: simulating that on a normal laptop (what our code
+actually does).</strong> We don&#39;t have a quantum computer.
+<strong>Path-Integral Monte Carlo</strong> (the Suzuki–Trotter trick)
+shows that a quantum system behaves like <strong>P coupled classical
+copies</strong> of itself. So we keep <strong>P = 12 replicas</strong>
+of the route and minimise</p>
+<pre><code>H_eff = Σ_k C(route_k)  −  J⊥(Γ) · Σ_k  shared_edges(route_k, route_k+1)
+
+J⊥(Γ) = −(P·T/2) · ln tanh( Γ / (P·T) )</code></pre>
+<ul>
+<li>The first term means every replica wants to be a cheap route.</li>
+<li>The second term rewards neighbouring replicas for <strong>sharing
+edges</strong>. It is the &quot;spring&quot; holding the copies together.</li>
+<li>When Γ is large, J⊥ ≈ 0: the springs are slack and the replicas
+wander independently. This is the tunnelling/exploration phase.</li>
+<li>As Γ → 0, J⊥ grows large: the springs pull tight and all replicas
+collapse onto one route. That&#39;s the &quot;measurement&quot;.</li>
+</ul>
+<p>You can <strong>see this happen</strong> in the app&#39;s convergence
+chart. The violet &quot;Mean of Trotter replicas&quot; line starts high and
+scattered, then collapses onto the green &quot;Best tour&quot; line as Γ
+decays.</p>
+<blockquote>
+<p>⚠️ <strong>Honesty point (important in a viva):</strong> this is
+quantum-<em>inspired</em>. It runs on a classical CPU. The QUBO in Step
+2 <em>could</em> be sent to real quantum hardware, but we simulate the
+physics.</p>
+</blockquote>
+<hr />
+<h2 id="2-system-architecture-and-tech-stack-rationale">2. System
+Architecture and Tech-Stack Rationale</h2>
+<h3 id="21-the-big-picture">2.1 The big picture</h3>
+<pre><code> ┌────────────────────────── BROWSER (http://localhost:5173) ──────────────────────────┐
+ │ React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + Leaflet (react-leaflet)           │
+ │                                                                                     │
+ │  App.tsx (all state) ──► MapView · KpiCards · StopList · ParamPanel ·               │
+ │                          ConvergenceChart · ItineraryTable                          │
+ │      │                                                                              │
+ │      │ change detected → wait 350 ms (debounce) → lib/api.ts optimize()             │
+ │      │                                                  │                           │
+ │      │        ┌── backend unreachable? ──► lib/solver.ts optimizeLocally()          │
+ │      ▼        │                         (same algorithm in TypeScript, offline)     │
+ │  lib/sim.ts: van position along road polyline (requestAnimationFrame loop)          │
+ └───────────────┼─────────────────────────────────────────────────────────────────────┘
+                 │  POST /api/optimize  (JSON)     Vite dev proxy: /api → :8000
+ ┌───────────────▼────────────── BACKEND (http://localhost:8000) ──────────────────────┐
+ │ FastAPI + Pydantic (main.py)                                                        │
+ │   GET /api/health   GET /api/presets   POST /api/optimize                           │
+ │        │ validated request                                                          │
+ │        ▼                                                                            │
+ │ optimizer.py                                                                        │
+ │   CostModel ── osrm.table() ──► real road km/min   (fails? → Haversine × 1.35)      │
+ │       └── × congestion factors from 9 Bengaluru hotspots                            │
+ │   manual · greedy_nearest_neighbour · simulated_quantum_annealing · ortools_solve   │
+ │   road_geometry() ── osrm.route() ×2 in parallel  (fails? → straight lines)         │
+ │                                                                                     │
+ │ osrm.py: in-memory LRU caches (matrix, route, leg) → repeat calls ≈ 0.3 ms          │
+ └───────────────┬─────────────────────────────────────────────────────────────────────┘
+                 │ HTTPS (6 s timeout)
+        ┌────────▼──────────────────────────┐        ┌───────────────────────────────┐
+        │ OSRM public server                │        │ OpenStreetMap tile server     │
+        │ router.project-osrm.org           │        │ (map background images,       │
+        │ /table (matrix) · /route (shape)  │        │  loaded by Leaflet directly)  │
+        └───────────────────────────────────┘        └───────────────────────────────┘</code></pre>
+<p><strong>One request, end to end:</strong></p>
+<ol type="1">
+<li>You drag a slider.</li>
+<li><code>App.tsx</code> waits 350 ms, so it doesn&#39;t fire on every pixel
+of movement.</li>
+<li>It POSTs JSON to <code>/api/optimize</code>.</li>
+<li>FastAPI validates the request.</li>
+<li>The optimizer gets the (cached) road matrix, runs four solvers, and
+fetches the (cached) road shapes.</li>
+<li>The JSON response comes back.</li>
+<li>React re-renders the map, cards and charts.</li>
+</ol>
+<h3 id="22-why-each-tool-decisions-you-should-be-able-to-defend">2.2 Why
+each tool? (decisions you should be able to defend)</h3>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Why</th>
+<th>What we gave up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Python for the backend</strong></td>
+<td>NumPy for matrices, OR-Tools for validation, and readable algorithm
+code</td>
+<td>Raw speed: the SQA inner loop in pure Python takes about 245 ms.
+Numba or Rust would be faster.</td>
+</tr>
+<tr>
+<td><strong>FastAPI + Pydantic</strong></td>
+<td>You declare a request shape once as a class, and FastAPI validates
+every incoming JSON, returns clear 422 errors and generates Swagger docs
+at <code>/docs</code> automatically. It&#39;s async-capable and fast.</td>
+<td>Flask is simpler for tiny apps but would need manual
+validation.</td>
+</tr>
+<tr>
+<td><strong>OSRM instead of Google Maps</strong></td>
+<td>Free, open source, built on OpenStreetMap, <strong>no API key or
+billing account</strong>, and judges can run it immediately. It gives
+both a distance/duration <strong>matrix</strong> (Table service) and
+road <strong>geometry</strong> (Route service).</td>
+<td>The public demo server is best-effort and rate-limited, and it has
+no live traffic. That&#39;s why we add our own congestion model and a
+fallback.</td>
+</tr>
+<tr>
+<td><strong>Haversine fallback</strong></td>
+<td>The app must never crash because the Wi-Fi dropped during a demo.
+Straight-line distance × 1.35 (a typical urban &quot;road circuity&quot; factor)
+is a decent estimate that needs zero network.</td>
+<td>Less accurate distances, and straight lines on the map.</td>
+</tr>
+<tr>
+<td><strong>Caching OSRM responses</strong></td>
+<td>A first OSRM call takes 2–4 s; a cached lookup takes about 0.05 ms.
+Sliders only change <em>solver parameters</em>, not stop locations, so
+the matrix can be reused. That turns a 4 s wait into a 0.3–0.5 s
+one.</td>
+<td>Memory, which is tiny, and stale data if roads change, which doesn&#39;t
+matter for a demo.</td>
+</tr>
+<tr>
+<td><strong>OR-Tools as validator</strong></td>
+<td>An independent, industry-standard solver. If both agree, we can be
+confident the answer is right. If OR-Tools finds better, the hybrid uses
+it.</td>
+<td>About 200 ms extra per request.</td>
+</tr>
+<tr>
+<td><strong>React + TypeScript</strong></td>
+<td>The UI is mostly <em>state → picture</em>: stops, results and
+simulation time. React re-draws automatically when state changes, and
+TypeScript catches shape mismatches with the API at compile time.</td>
+<td>Some boilerplate.</td>
+</tr>
+<tr>
+<td><strong>Vite</strong></td>
+<td>Dev server starts in about 150 ms with instant hot reload, plus a
+built-in proxy to the backend.</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>Tailwind CSS</strong></td>
+<td>Styling directly in JSX
+(<code>className=&quot;rounded-xl bg-slate-900&quot;</code>), so you don&#39;t jump
+between CSS files. Consistent spacing and colours.</td>
+<td>Long class strings.</td>
+</tr>
+<tr>
+<td><strong>Leaflet + OSM tiles</strong></td>
+<td>Free interactive maps with no API key. <code>react-leaflet</code>
+wraps it as React components (<code>&lt;MapContainer&gt;</code>,
+<code>&lt;Polyline&gt;</code>, <code>&lt;Marker&gt;</code>).</td>
+<td>Not a full GIS.</td>
+</tr>
+<tr>
+<td><strong>Browser fallback solver</strong>
+(<code>lib/solver.ts</code>)</td>
+<td>The demo still works even if Python isn&#39;t running.</td>
+<td>Two copies of the algorithm to keep in sync.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-step-by-step-build-roadmap-from-empty-folder-to-working-prototype">3.
+Step-by-Step Build Roadmap (From Empty Folder to Working Prototype)</h2>
+<p>Final file structure you are building towards:</p>
+<pre><code>quantum-route-optimizer/
+├── start.sh                    # launches both servers
+├── README.md
+├── backend/
+│   ├── requirements.txt
+│   ├── optimizer.py            # dataset, cost model, solvers  (the brain)
+│   ├── osrm.py                 # OSRM client + caches          (the road data)
+│   ├── main.py                 # FastAPI endpoints             (the door)
+│   └── tests/test_api.py, tests/test_osrm.py
+└── frontend/
+    ├── package.json, vite.config.ts, index.html
+    └── src/
+        ├── main.tsx, index.css, App.tsx
+        ├── components/  MapView, KpiCards, StopList, ParamPanel, ConvergenceChart, ItineraryTable
+        └── lib/         api.ts, solver.ts, sim.ts, data.ts, types.ts</code></pre>
+<blockquote>
+<p><strong>Build order tip:</strong> get the backend correct and tested
+<em>before</em> touching the UI. A UI built on a wrong algorithm just
+shows wrong answers beautifully.</p>
+</blockquote>
+<hr />
+<h3 id="milestone-1-project-setup-python-venv-and-requirementstxt">Milestone
+1: Project setup, Python <code>venv</code> and
+<code>requirements.txt</code></h3>
+<p><strong>Goal:</strong> an isolated Python environment with every
+library installed.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> quantum-route-optimizer/backend quantum-route-optimizer/frontend</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> quantum-route-optimizer/backend</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">--version</span>            <span class="co"># need 3.10+ (the code uses `list[int] | None` type syntax)</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv        <span class="co"># creates an isolated Python in backend/.venv</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> .venv/bin/activate    <span class="co"># Windows: .venv\Scripts\activate</span></span></code></pre></div>
+<p>Create <code>backend/requirements.txt</code>:</p>
+<pre class="text"><code>fastapi&gt;=0.115        # web framework
+uvicorn[standard]&gt;=0.30   # the server that runs FastAPI
+ortools&gt;=9.10         # Google&#39;s routing solver (our validator)
+numpy&gt;=1.26           # fast matrices
+pydantic&gt;=2.7         # request/response validation
+pytest&gt;=8.0           # tests
+httpx&gt;=0.27           # needed by FastAPI&#39;s TestClient</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> requirements.txt</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">&quot;import ortools, fastapi, numpy; print(&#39;OK&#39;, ortools.__version__)&quot;</span></span></code></pre></div>
+<p><strong>Why a virtual environment?</strong> Each project gets its own
+library versions, so installing something for another project can&#39;t
+break this one. <code>.venv</code> (with the dot) is a convention, and
+it&#39;s hidden from <code>ls</code>. Add it to <code>.gitignore</code> and
+never commit it.</p>
+<p>✅ <strong>Checkpoint:</strong> the import line prints
+<code>OK 9.x</code>.</p>
+<hr />
+<h3 id="milestone-2-bengaluru-dataset-and-osrm-integration">Milestone 2:
+Bengaluru dataset and OSRM integration</h3>
+<p><strong>Files:</strong> <code>backend/optimizer.py</code> (dataset
+and cost model) and <code>backend/osrm.py</code> (road data client).</p>
+<h4 id="2a-the-dataset-plain-python-dictionaries">2a. The dataset: plain
+Python dictionaries</h4>
+<p>At the top of <code>optimizer.py</code>:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>DEPOT <span class="op">=</span> {<span class="st">&quot;id&quot;</span>: <span class="st">&quot;depot&quot;</span>, <span class="st">&quot;name&quot;</span>: <span class="st">&quot;Depot - RNSIT, Channasandra&quot;</span>, <span class="st">&quot;lat&quot;</span>: <span class="fl">12.9021</span>, <span class="st">&quot;lng&quot;</span>: <span class="fl">77.5187</span>}</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>PRESET_STOPS <span class="op">=</span> [                     <span class="co"># listed in the driver&#39;s habitual (&quot;manual&quot;) order</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;id&quot;</span>: <span class="st">&quot;s1&quot;</span>, <span class="st">&quot;name&quot;</span>: <span class="st">&quot;Uttarahalli&quot;</span>,            <span class="st">&quot;lat&quot;</span>: <span class="fl">12.9050</span>, <span class="st">&quot;lng&quot;</span>: <span class="fl">77.5440</span>},</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;id&quot;</span>: <span class="st">&quot;s2&quot;</span>, <span class="st">&quot;name&quot;</span>: <span class="st">&quot;Banashankari 2nd Stage&quot;</span>, <span class="st">&quot;lat&quot;</span>: <span class="fl">12.9255</span>, <span class="st">&quot;lng&quot;</span>: <span class="fl">77.5468</span>},</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;id&quot;</span>: <span class="st">&quot;s3&quot;</span>, <span class="st">&quot;name&quot;</span>: <span class="st">&quot;Jayanagar 4th Block&quot;</span>,    <span class="st">&quot;lat&quot;</span>: <span class="fl">12.9250</span>, <span class="st">&quot;lng&quot;</span>: <span class="fl">77.5838</span>},</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;id&quot;</span>: <span class="st">&quot;s4&quot;</span>, <span class="st">&quot;name&quot;</span>: <span class="st">&quot;Kengeri Satellite Town&quot;</span>, <span class="st">&quot;lat&quot;</span>: <span class="fl">12.9135</span>, <span class="st">&quot;lng&quot;</span>: <span class="fl">77.4870</span>},</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># … s5 RR Nagar, s6 Nayandahalli, s7 Hosakerehalli, s8 JP Nagar 6th Phase,</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">#   s9 Padmanabhanagar, s10 Chikkalasandra</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>]</span></code></pre></div>
+<p><strong>Data-structure decision:</strong> each stop is a dict with a
+string <code>id</code>. Internally, the solvers work with
+<strong>integer indices</strong> (0 = depot, 1…n = stops), because
+indexing a NumPy matrix with integers is fast. <code>optimize()</code>
+builds <code>nodes = [depot] + stops</code> and an
+<code>id_to_idx</code> map to translate between the two. The API speaks
+ids; the math speaks indices.</p>
+<h4 id="2b-haversine-distance-on-a-sphere-the-fallback">2b. Haversine:
+distance on a sphere (the fallback)</h4>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> haversine_km(lat1, lng1, lat2, lng2):</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> <span class="fl">6371.0088</span>                                  <span class="co"># Earth radius, km</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    p1, p2 <span class="op">=</span> math.radians(lat1), math.radians(lat2)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    dp, dl <span class="op">=</span> p2 <span class="op">-</span> p1, math.radians(lng2 <span class="op">-</span> lng1)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> math.sin(dp<span class="op">/</span><span class="dv">2</span>)<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> math.cos(p1)<span class="op">*</span>math.cos(p2)<span class="op">*</span>math.sin(dl<span class="op">/</span><span class="dv">2</span>)<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">2</span> <span class="op">*</span> r <span class="op">*</span> math.asin(math.sqrt(a))</span></code></pre></div>
+<p>This is the great-circle (&quot;as the crow flies&quot;) distance. Roads aren&#39;t
+straight, so the fallback multiplies it by
+<code>ROAD_CIRCUITY = 1.35</code>.</p>
+<h4 id="2c-osrm-client-osrmpy-matrix--geometry--caches">2c. OSRM client
+(<code>osrm.py</code>): matrix + geometry + caches</h4>
+<p><strong>OSRM Table service:</strong> one HTTP call gives the whole
+<em>N</em>×<em>N</em> matrix.</p>
+<pre><code>https://router.project-osrm.org/table/v1/driving/77.5187,12.9021;77.544,12.905;…?annotations=distance,duration
+                                                  └─ note: lon,lat order! ─┘</code></pre>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> table(points):                                   <span class="co"># points = [(lat, lng), ...]</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> enabled() <span class="kw">or</span> <span class="bu">len</span>(points) <span class="op">&lt;</span> <span class="dv">2</span>: <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    key <span class="op">=</span> _key(points)                               <span class="co"># coordinates rounded to 5 decimals</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (cached <span class="op">:=</span> _table_cache.get(key)) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> cached                                <span class="co"># ← the &quot;instant slider&quot; trick</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> _get_json(<span class="ss">f&quot;</span><span class="sc">{</span>BASE_URL<span class="sc">}</span><span class="ss">/table/v1/driving/</span><span class="sc">{</span>_coord_str(points)<span class="sc">}</span><span class="ss">?annotations=distance,duration&quot;</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> data: <span class="cf">return</span> <span class="va">None</span>                         <span class="co"># network failed → caller falls back</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># … validate shape, reject null cells …</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    _table_cache.put(key, (distances_m, durations_s))</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> distances_m, durations_s</span></code></pre></div>
+<p>Key design choices:</p>
+<ul>
+<li><strong><code>_get_json()</code> never raises.</strong> Timeouts,
+DNS failures, bad JSON or <code>code != &quot;Ok&quot;</code> all return
+<code>None</code>. Callers only ever need to check
+<code>if not data</code>. That one rule makes the fallback logic
+trivial.</li>
+<li><strong><code>_LRU</code> cache class</strong> (an
+<code>OrderedDict</code> with a lock and a size limit). LRU stands for
+&quot;least recently used&quot;: when the cache is full, the oldest entry is
+evicted. The lock makes it safe when two threads fetch geometry at the
+same time.</li>
+<li><strong>Three caches:</strong>
+<ul>
+<li><code>_table_cache</code>: whole matrices</li>
+<li><code>_route_cache</code>: whole routes</li>
+<li><code>_leg_cache</code>: single directed legs, so a re-ordered tour
+made of already-seen legs costs zero network calls</li>
+</ul></li>
+<li><strong><code>QROUTE_OSRM=0</code></strong> (environment variable)
+switches the network off. Tests use it so they never depend on the
+internet.</li>
+</ul>
+<p><strong>OSRM Route service:</strong> turn-by-turn road shape for an
+ordered list of stops. We ask for
+<code>overview=full&amp;geometries=geojson&amp;steps=true</code> and
+stitch the step coordinates <strong>per leg</strong>, so the frontend
+knows which part of the polyline belongs to which leg. The van animation
+needs that.</p>
+<h4 id="2d-costmodel-building-the-matrices">2d. <code>CostModel</code>:
+building the matrices</h4>
+<p><code>CostModel</code> is a <code>@dataclass</code>. Its
+<code>__post_init__</code> runs automatically after construction:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>road <span class="op">=</span> osrm.table([(p[<span class="st">&quot;lat&quot;</span>], p[<span class="st">&quot;lng&quot;</span>]) <span class="cf">for</span> p <span class="kw">in</span> <span class="va">self</span>.nodes]) <span class="cf">if</span> <span class="va">self</span>.use_osrm <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.source <span class="op">=</span> <span class="st">&quot;osrm&quot;</span> <span class="cf">if</span> road <span class="cf">else</span> <span class="st">&quot;haversine&quot;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> road:</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    d_m, t_s <span class="op">=</span> np.array(road[<span class="dv">0</span>]), np.array(road[<span class="dv">1</span>])</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.dist <span class="op">=</span> (d_m <span class="op">+</span> d_m.T) <span class="op">/</span> <span class="fl">2000.0</span>                         <span class="co"># metres → km, symmetrised</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    free_min  <span class="op">=</span> (t_s <span class="op">+</span> t_s.T) <span class="op">/</span> <span class="fl">120.0</span> <span class="op">*</span> OSRM_LCV_CALIBRATION   <span class="co"># s → min, ×1.6 for a van</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co"># …then, for every pair i&lt;j: fallback distances if needed, and the congestion factor c_ij</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.time_min <span class="op">=</span> free_min <span class="op">*</span> <span class="va">self</span>.congestion</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.cost     <span class="op">=</span> free_min <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">+</span> <span class="va">self</span>.traffic_weight <span class="op">*</span> (<span class="va">self</span>.congestion <span class="op">-</span> <span class="fl">1.0</span>))</span></code></pre></div>
+<p>Two &quot;why&quot; questions examiners love:</p>
+<ul>
+<li><strong>Why <code>(d + d.T) / 2</code>?</strong> OSRM respects
+one-way streets, so A→B ≠ B→A. Our 2-opt move <em>reverses</em> a
+segment, and its fast cost formula assumes reversing doesn&#39;t change a
+leg&#39;s cost. Averaging the two directions makes the matrix symmetric, so
+that assumption holds.</li>
+<li><strong>Why × 1.6?</strong> OSRM&#39;s car profile drives at posted
+speed limits (around 45–50 km/h on these roads). A loaded delivery van
+in Bengaluru averages roughly 60% of that, and 1/0.6 ≈ 1.6.</li>
+</ul>
+<p>✅ <strong>Checkpoint:</strong></p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">&quot;import optimizer as o; m=o.CostModel([o.DEPOT]+o.PRESET_STOPS, True, 1.0); print(m.source, m.dist.shape, round(m.dist[0,1],2))&quot;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># → osrm (11, 11) 3.31</span></span></code></pre></div>
+<hr />
+<h3 id="milestone-3-solvers-and-traffic-congestion-zones">Milestone 3:
+Solvers and traffic congestion zones</h3>
+<p><strong>File:</strong> <code>backend/optimizer.py</code></p>
+<h4 id="3a-congestion-zones-gaussian-hills-of-traffic">3a. Congestion
+zones: Gaussian &quot;hills&quot; of traffic</h4>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>HOTSPOTS <span class="op">=</span> [</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;name&quot;</span>: <span class="st">&quot;Nayandahalli Junction (Mysore Rd)&quot;</span>, <span class="st">&quot;lat&quot;</span>: <span class="fl">12.9460</span>, <span class="st">&quot;lng&quot;</span>: <span class="fl">77.5260</span>, <span class="st">&quot;intensity&quot;</span>: <span class="fl">1.0</span>, <span class="st">&quot;radius_km&quot;</span>: <span class="fl">1.2</span>},</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;name&quot;</span>: <span class="st">&quot;Banashankari TTMC Junction&quot;</span>,        <span class="st">&quot;lat&quot;</span>: <span class="fl">12.9183</span>, <span class="st">&quot;lng&quot;</span>: <span class="fl">77.5738</span>, <span class="st">&quot;intensity&quot;</span>: <span class="fl">1.0</span>, <span class="st">&quot;radius_km&quot;</span>: <span class="fl">1.3</span>},</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># … 9 in total, including Kathriguppe ORR, Basavanagudi, Kanakapura Rd/JP Nagar, Silk Board</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _hotspot_score(lat1, lng1, lat2, lng2, samples<span class="op">=</span><span class="dv">7</span>):</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(samples):                       <span class="co"># 7 points along the segment</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> s <span class="op">/</span> (samples <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>        la, ln <span class="op">=</span> lat1 <span class="op">+</span> t<span class="op">*</span>(lat2<span class="op">-</span>lat1), lng1 <span class="op">+</span> t<span class="op">*</span>(lng2<span class="op">-</span>lng1)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> h <span class="kw">in</span> HOTSPOTS:</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>            d <span class="op">=</span> haversine_km(la, ln, h[<span class="st">&quot;lat&quot;</span>], h[<span class="st">&quot;lng&quot;</span>])</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>            total <span class="op">+=</span> h[<span class="st">&quot;intensity&quot;</span>] <span class="op">*</span> math.exp(<span class="op">-</span>(d<span class="op">*</span>d) <span class="op">/</span> (<span class="dv">2</span><span class="op">*</span>h[<span class="st">&quot;radius_km&quot;</span>]<span class="op">**</span><span class="dv">2</span>))   <span class="co"># Gaussian</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total <span class="op">/</span> samples</span></code></pre></div>
+<p>The congestion factor for each pair is then:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>c <span class="op">=</span> <span class="fl">1.0</span> <span class="op">+</span> BASE_URBAN_CONGESTION                    <span class="co"># 1.12: signals and crossings, always on</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">self</span>.peak:</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    c <span class="op">+=</span> PEAK_SEVERITY <span class="op">*</span> _hotspot_score(...)       <span class="co"># + 1.6 × exposure at peak hour</span></span></code></pre></div>
+<p><strong>Why a Gaussian?</strong> Traffic is worst at the junction and
+fades smoothly with distance. A Gaussian has exactly that shape, and the
+<code>radius_km</code> controls how wide the jam spreads. It is smooth,
+so small route changes give small cost changes, which suits local
+search. On our data, peak-hour leg factors range from ×1.40 to
+×3.03.</p>
+<h4 id="3b-solvers-1-and-2-manual-and-greedy">3b. Solvers 1 and 2:
+manual and greedy</h4>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>manual_tour <span class="op">=</span> [<span class="dv">0</span>] <span class="op">+</span> [id_to_idx[s] <span class="cf">for</span> s <span class="kw">in</span> manual_ids] <span class="op">+</span> [<span class="dv">0</span>]   <span class="co"># the driver&#39;s order</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>greedy_tour <span class="op">=</span> greedy_nearest_neighbour(model.cost)             <span class="co"># see §1.4</span></span></code></pre></div>
+<h4 id="3c-solver-3-simulated-quantum-annealing-the-heart-of-the-project">3c.
+Solver 3: Simulated Quantum Annealing, the heart of the project</h4>
+<p>Signature:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> simulated_quantum_annealing(cost, init_tour, mc_steps<span class="op">=</span><span class="dv">400</span>, gamma0<span class="op">=</span><span class="fl">3.0</span>,</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>                                trotter_slices<span class="op">=</span><span class="dv">12</span>, temperature<span class="op">=</span><span class="fl">0.02</span>, seed<span class="op">=</span><span class="dv">42</span>):</span></code></pre></div>
+<p>Annotated skeleton of the real code:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> trotter_slices                               <span class="co"># 12 replicas</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>scale <span class="op">=</span> mean of off<span class="op">-</span>diagonal costs               <span class="co"># makes Γ and T unit-free</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>PT <span class="op">=</span> temperature <span class="op">*</span> scale <span class="op">*</span> P                     <span class="co"># effective temperature</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>replicas <span class="op">=</span> [init_tour shuffled a bit <span class="cf">for</span> k<span class="op">&gt;</span><span class="dv">0</span>]    <span class="co"># diversity from the start</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>edge_sets <span class="op">=</span> [<span class="bu">set</span> of undirected edges per replica]</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> step <span class="kw">in</span> <span class="fl">1.</span>.mc_steps:</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    gamma <span class="op">=</span> Γ<span class="dv">0</span> · (Γ_end<span class="op">/</span>Γ<span class="dv">0</span>)<span class="op">^</span>(step<span class="op">/</span>mc_steps)      <span class="co"># exponential decay, Γ_end = 0.001·scale</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    J <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>·PT·ln(tanh(gamma<span class="op">/</span>PT))               <span class="co"># replica coupling: grows as Γ shrinks</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(P):                           <span class="co"># each replica…</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>        up, down <span class="op">=</span> edge_sets[k<span class="op">+</span><span class="dv">1</span>], edge_sets[k<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span> <span class="op">*</span> n):                   <span class="co"># …gets 2n proposed moves per sweep</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>            propose <span class="dv">2</span><span class="op">-</span>opt (<span class="dv">65</span><span class="op">%</span>) <span class="kw">or</span> Or<span class="op">-</span>opt (<span class="dv">35</span><span class="op">%</span>)</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>            → removed edges, added edges, d_cost        <span class="co"># O(1): only the changed edges</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>            d_overlap <span class="op">=</span> (<span class="co">#added edges shared with neighbours) − (#removed edges shared)</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>            dE <span class="op">=</span> d_cost − J <span class="op">*</span> d_overlap</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> dE <span class="op">&lt;=</span> <span class="dv">0</span> <span class="kw">or</span> random() <span class="op">&lt;</span> exp(−dE <span class="op">/</span> PT):     <span class="co"># Metropolis acceptance</span></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>                <span class="bu">apply</span> move<span class="op">;</span> update edge <span class="bu">set</span><span class="op">;</span> track best<span class="op">-</span>ever tour</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>    record {<span class="bu">iter</span>, best, mean, gamma, jperp} <span class="cf">for</span> the chart</span></code></pre></div>
+<p>Five implementation ideas worth understanding:</p>
+<ol type="1">
+<li><p><strong>Delta evaluation.</strong> A 2-opt move on tour
+<code>… a b … c d …</code> only changes two edges, so</p>
+<pre><code>Δcost = w[a][c] + w[b][d] − w[a][b] − w[c][d]</code></pre>
+<p>That is O(1), instead of re-summing the whole tour in O(<em>n</em>).
+This is the single biggest speed trick in local search.</p></li>
+<li><p><strong>Edge sets for the quantum term.</strong> Each replica
+keeps a Python <code>set</code> of <code>(min, max)</code> edge tuples,
+so &quot;is this edge in my neighbour&#39;s tour?&quot; is an O(1) membership
+test.</p></li>
+<li><p><strong>Metropolis rule.</strong> A move that makes things worse
+by ΔE is accepted with probability e^(−ΔE/PT). Small setbacks are often
+accepted and big ones rarely. This is what lets the search climb out of
+local minima. Greedy never does this.</p></li>
+<li><p><strong><code>random.Random(seed)</code>.</strong> A seeded
+random generator makes runs <strong>reproducible</strong>: same input
+and same seed give the same output. That&#39;s essential for debugging and
+for honest benchmarks.</p></li>
+<li><p><strong>Python lists instead of NumPy in the inner loop.</strong>
+<code>C = cost.tolist()</code>. Indexing a NumPy array element by
+element in a tight loop is <em>slower</em> than indexing a plain list,
+because each access creates a NumPy scalar object. NumPy is fast for
+whole-array operations, not single-element ones.</p></li>
+</ol>
+<p>After annealing, <code>two_opt_polish()</code> runs a deterministic
+2-opt descent (&quot;keep applying any improving reversal until none
+exists&quot;), which guarantees the final tour is at least 2-opt-optimal.</p>
+<h4 id="3d-solver-4-the-or-tools-check">3d. Solver 4: the OR-Tools
+check</h4>
+<div class="sourceCode" id="cb27"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ortools_solve(cost, time_ms<span class="op">=</span><span class="dv">300</span>):          <span class="co"># optimize() calls it with ortools_time_ms = 200</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    scaled <span class="op">=</span> (cost <span class="op">*</span> <span class="dv">1000</span>).<span class="bu">round</span>().astype(<span class="bu">int</span>).tolist()      <span class="co"># OR-Tools wants integers</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    manager <span class="op">=</span> pywrapcp.RoutingIndexManager(n, <span class="dv">1</span>, <span class="dv">0</span>)          <span class="co"># n nodes, 1 vehicle, depot 0</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    routing <span class="op">=</span> pywrapcp.RoutingModel(manager)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    transit <span class="op">=</span> routing.RegisterTransitCallback(<span class="kw">lambda</span> i, j: scaled[manager.IndexToNode(i)][manager.IndexToNode(j)])</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    routing.SetArcCostEvaluatorOfAllVehicles(transit)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    params.first_solution_strategy   <span class="op">=</span> PATH_CHEAPEST_ARC          <span class="co"># greedy-like start</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    params.local_search_metaheuristic <span class="op">=</span> GUIDED_LOCAL_SEARCH       <span class="co"># Google&#39;s improver</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    params.time_limit.FromMilliseconds(time_ms)</span></code></pre></div>
+<p>The hybrid rule in <code>optimize()</code>:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ort_cost <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="kw">and</span> ort_cost <span class="op">&lt;</span> sqa_cost <span class="op">-</span> <span class="fl">1e-6</span>:</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    hybrid_tour, winner <span class="op">=</span> ort_tour, <span class="st">&quot;ortools&quot;</span>      <span class="co"># trust whichever is cheaper</span></span></code></pre></div>
+<h4 id="3e-putting-it-together-optimize-and-summarise">3e. Putting it
+together: <code>optimize()</code> and <code>summarise()</code></h4>
+<p><code>optimize(depot, stops, manual_order, peak_traffic, params)</code>
+runs these steps in order:</p>
+<ol type="1">
+<li>Build the <code>CostModel</code>.</li>
+<li>Run the manual route, greedy, SQA + polish, and OR-Tools.</li>
+<li>Fetch road geometry for the manual and the final route <strong>in
+parallel</strong> with <code>ThreadPoolExecutor(max_workers=2)</code>.
+The two downloads overlap instead of waiting one after the other.</li>
+<li>Call <code>summarise()</code> to turn each tour into km, minutes,
+litres, CO₂ and per-leg details:
+<ul>
+<li>fuel uses <code>distance / 11 km/L × (1 + 0.55·(c − 1))</code>, so
+stop-and-go traffic burns more</li>
+<li>CO₂ = 2.68 kg per litre of diesel</li>
+</ul></li>
+</ol>
+<p>✅ <strong>Checkpoint:</strong></p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">&quot;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="st">import optimizer as o</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="st">r = o.optimize(o.DEPOT, o.PRESET_STOPS, None, True)</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="st">for k, v in r[&#39;routes&#39;].items(): print(k, v[&#39;distance_km&#39;], &#39;km&#39;, v[&#39;time_min&#39;], &#39;min&#39;)</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="st">print(r[&#39;ortools&#39;][&#39;agrees&#39;], r[&#39;road_data&#39;])&quot;</span></span></code></pre></div>
+<p>Expected: manual ≈ 54.6 km, greedy ≈ 52.0 km, quantum ≈ 38.1 km, and
+<code>True</code> for OR-Tools agreement.</p>
+<hr />
+<h3 id="milestone-4-fastapi-endpoints-cors-and-curl-testing">Milestone
+4: FastAPI endpoints, CORS and <code>curl</code> testing</h3>
+<p><strong>File:</strong> <code>backend/main.py</code></p>
+<h4 id="4a-request-models-validation-for-free">4a. Request models:
+validation for free</h4>
+<div class="sourceCode" id="cb30"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Point(BaseModel):</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">id</span>: <span class="bu">str</span> <span class="op">=</span> Field(min_length<span class="op">=</span><span class="dv">1</span>, max_length<span class="op">=</span><span class="dv">64</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    name: <span class="bu">str</span> <span class="op">=</span> Field(default<span class="op">=</span><span class="st">&quot;Stop&quot;</span>, max_length<span class="op">=</span><span class="dv">120</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    lat: <span class="bu">float</span> <span class="op">=</span> Field(ge<span class="op">=-</span><span class="dv">90</span>, le<span class="op">=</span><span class="dv">90</span>)              <span class="co"># ge/le = &quot;greater/less or equal&quot;</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    lng: <span class="bu">float</span> <span class="op">=</span> Field(ge<span class="op">=-</span><span class="dv">180</span>, le<span class="op">=</span><span class="dv">180</span>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> SolverParams(BaseModel):</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    mc_steps: <span class="bu">int</span> <span class="op">=</span> Field(default<span class="op">=</span><span class="dv">400</span>, ge<span class="op">=</span><span class="dv">10</span>, le<span class="op">=</span><span class="dv">5000</span>)   <span class="co"># protects the server from huge jobs</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    gamma0: <span class="bu">float</span> <span class="op">=</span> Field(default<span class="op">=</span><span class="fl">3.0</span>, gt<span class="op">=</span><span class="dv">0</span>, le<span class="op">=</span><span class="dv">50</span>)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>    traffic_weight: <span class="bu">float</span> <span class="op">=</span> Field(default<span class="op">=</span><span class="fl">1.0</span>, ge<span class="op">=</span><span class="dv">0</span>, le<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>    trotter_slices: <span class="bu">int</span> <span class="op">=</span> Field(default<span class="op">=</span><span class="dv">12</span>, ge<span class="op">=</span><span class="dv">2</span>, le<span class="op">=</span><span class="dv">64</span>)</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># temperature, seed, ortools_time_ms …</span></span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> OptimizeRequest(BaseModel):</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>    depot: Point <span class="op">=</span> Field(default_factory<span class="op">=</span><span class="kw">lambda</span>: Point(<span class="op">**</span>opt.DEPOT))</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>    stops: <span class="bu">list</span>[Point] <span class="op">=</span> Field(default_factory<span class="op">=</span><span class="kw">lambda</span>: [Point(<span class="op">**</span>s) <span class="cf">for</span> s <span class="kw">in</span> opt.PRESET_STOPS])</span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>    manual_order: <span class="bu">list</span>[<span class="bu">str</span>] <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>    peak_traffic: <span class="bu">bool</span> <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>    params: SolverParams <span class="op">=</span> Field(default_factory<span class="op">=</span>SolverParams)</span></code></pre></div>
+<p><strong>Why this matters:</strong></p>
+<ul>
+<li>If someone sends <code>&quot;mc_steps&quot;: 1</code> or a latitude of 200,
+FastAPI automatically rejects it with <strong>HTTP 422</strong> and an
+error message naming the bad field. You write zero <code>if</code>
+checks.</li>
+<li>Every field has a default, so an empty <code>{}</code> body runs the
+Bengaluru demo.</li>
+<li>The limits (<code>le=5000</code>, at most 60 stops) stop one request
+from tying up the server for minutes.</li>
+</ul>
+<h4 id="4b-endpoints">4b. Endpoints</h4>
+<div class="sourceCode" id="cb31"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">&quot;/api/health&quot;</span>)                        <span class="co"># frontend polls this every 10 s</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> health(): <span class="cf">return</span> {<span class="st">&quot;status&quot;</span>: <span class="st">&quot;ok&quot;</span>, <span class="st">&quot;ortools&quot;</span>: opt.ORTOOLS_AVAILABLE}</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="at">@app.get</span>(<span class="st">&quot;/api/presets&quot;</span>)                       <span class="co"># dataset + defaults, for clients</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> presets(): ...</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="at">@app.post</span>(<span class="st">&quot;/api/optimize&quot;</span>)</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> optimize(req: OptimizeRequest):            <span class="co"># FastAPI parses + validates the JSON into req</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(req.stops) <span class="op">&lt;</span> <span class="dv">2</span>:  <span class="cf">raise</span> HTTPException(<span class="dv">422</span>, <span class="st">&quot;Provide at least 2 active stops.&quot;</span>)</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(req.stops) <span class="op">&gt;</span> <span class="dv">60</span>: <span class="cf">raise</span> HTTPException(<span class="dv">422</span>, <span class="st">&quot;At most 60 stops are supported in the demo.&quot;</span>)</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> opt.optimize(depot<span class="op">=</span>req.depot.model_dump(), stops<span class="op">=</span>[s.model_dump() <span class="cf">for</span> s <span class="kw">in</span> req.stops], ...)</span></code></pre></div>
+<p>The handler is a plain <code>def</code>, not <code>async def</code>,
+on purpose. The solver is CPU-bound, and FastAPI runs plain
+<code>def</code> handlers in a thread pool, so one long solve doesn&#39;t
+freeze the server&#39;s event loop.</p>
+<h4 id="4c-cors">4c. CORS</h4>
+<div class="sourceCode" id="cb32"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>app.add_middleware(CORSMiddleware, allow_origins<span class="op">=</span>[<span class="st">&quot;*&quot;</span>], allow_methods<span class="op">=</span>[<span class="st">&quot;*&quot;</span>], allow_headers<span class="op">=</span>[<span class="st">&quot;*&quot;</span>])</span></code></pre></div>
+<p><strong>What is CORS?</strong> Browsers block a page on one origin
+(<code>localhost:5173</code>) from calling a different origin
+(<code>localhost:8000</code>) unless the server explicitly allows it. In
+development we also use Vite&#39;s proxy (Milestone 5), so the browser
+thinks it&#39;s talking to its own origin. CORS covers the case where the
+built frontend calls the API directly.</p>
+<blockquote>
+<p>In production you would replace <code>&quot;*&quot;</code> with your real
+frontend domain.</p>
+</blockquote>
+<h4 id="4d-run-and-test">4d. Run and test</h4>
+<div class="sourceCode" id="cb33"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uvicorn</span> main:app <span class="at">--reload</span> <span class="at">--port</span> 8000          <span class="co"># --reload restarts on file save</span></span></code></pre></div>
+<p>In a second terminal:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8000/api/health</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="co"># {&quot;status&quot;:&quot;ok&quot;,&quot;ortools&quot;:true}</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8000/api/optimize <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="at">-d</span> <span class="st">&#39;{}&#39;</span> <span class="dt">\</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-m</span> json.tool <span class="kw">|</span> <span class="fu">head</span> <span class="at">-30</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> localhost:8000/api/optimize <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;peak_traffic&quot;: false, &quot;params&quot;: {&quot;mc_steps&quot;: 200, &quot;gamma0&quot;: 5}}&#39;</span> <span class="dt">\</span></span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-c</span> <span class="st">&quot;import json,sys; d=json.load(sys.stdin); print(d[&#39;savings&#39;][&#39;vs_manual&#39;])&quot;</span></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-w</span> <span class="st">&#39;\nHTTP %{http_code}\n&#39;</span> localhost:8000/api/optimize <span class="dt">\</span></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;content-type: application/json&#39;</span> <span class="at">-d</span> <span class="st">&#39;{&quot;params&quot;: {&quot;mc_steps&quot;: 1}}&#39;</span></span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a><span class="co"># HTTP 422 with an error naming mc_steps (validation in action)</span></span></code></pre></div>
+<p>You can also open <strong>http://localhost:8000/docs</strong> for
+clickable Swagger UI.</p>
+<p><strong>Automated tests</strong> (<code>backend/tests/</code>):
+<code>pytest -q tests</code> runs 11 tests. They check that:</p>
+<ul>
+<li>every route starts and ends at the depot and visits every stop
+exactly once</li>
+<li>the quantum route is never worse than greedy or manual</li>
+<li>the convergence &quot;best&quot; curve never goes up</li>
+<li>invalid input returns 422</li>
+<li>OSRM caching works</li>
+<li>the fallback works</li>
+</ul>
+<p>Network calls are <strong>stubbed</strong> (replaced by a fake
+function) in <code>test_osrm.py</code>, so the tests are fast and run
+offline.</p>
+<p>✅ <strong>Checkpoint:</strong> <code>pytest -q tests</code> reports
+<code>11 passed</code>.</p>
+<hr />
+<h3 id="milestone-5-react--vite--leaflet-ui">Milestone 5: React + Vite +
+Leaflet UI</h3>
+<p><strong>Folder:</strong> <code>frontend/src/</code></p>
+<h4 id="5a-scaffold-and-install">5a. Scaffold and install</h4>
+<div class="sourceCode" id="cb35"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../frontend</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> create vite@latest . <span class="at">--</span> <span class="at">--template</span> react-ts      <span class="co"># or write package.json by hand, as this repo did</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install react react-dom leaflet react-leaflet lucide-react</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install <span class="at">-D</span> vite @vitejs/plugin-react typescript @types/react @types/react-dom <span class="dt">\</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>               @types/leaflet tailwindcss @tailwindcss/vite</span></code></pre></div>
+<p><code>vite.config.ts</code>: the Tailwind plugin, plus the
+<strong>proxy</strong> that removes CORS headaches in development:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="im">default</span> <span class="fu">defineConfig</span>({</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  plugins<span class="op">:</span> [<span class="fu">react</span>()<span class="op">,</span> <span class="fu">tailwindcss</span>()]<span class="op">,</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  server<span class="op">:</span> {</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    port<span class="op">:</span> <span class="dv">5173</span><span class="op">,</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>    proxy<span class="op">:</span> { <span class="st">&#39;/api&#39;</span><span class="op">:</span> { target<span class="op">:</span> <span class="st">&#39;http://127.0.0.1:8000&#39;</span><span class="op">,</span> changeOrigin<span class="op">:</span> <span class="kw">true</span> } }<span class="op">,</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p><code>src/index.css</code>:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode css"><code class="sourceCode css"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="im">@import</span> <span class="st">&quot;tailwindcss&quot;</span><span class="op">;</span>               <span class="co">/* Tailwind v4: one line, no config file needed */</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="im">@import</span> <span class="st">&quot;leaflet/dist/leaflet.css&quot;</span><span class="op">;</span>  <span class="co">/* forgetting this = broken, scattered map tiles! */</span></span></code></pre></div>
+<h4 id="5b-types-first-libtypests">5b. Types first
+(<code>lib/types.ts</code>)</h4>
+<p>Write TypeScript interfaces that mirror the backend JSON exactly:
+<code>Stop</code>, <code>SolverParams</code>, <code>RouteResult</code>,
+<code>OptimizeResponse</code>. Now if you mistype
+<code>result.routes.quantum.distnce_km</code>, the compiler stops you
+before the browser ever does.</p>
+<h4 id="5c-state-management-in-apptsx">5c. State management in
+<code>App.tsx</code></h4>
+<p>All important state lives in one component and flows
+<strong>down</strong> to children as props. Changes flow
+<strong>up</strong> through callback props. For an app this size you
+don&#39;t need Redux or any state library.</p>
+<pre class="tsx"><code>const [stops, setStops]   = useState&lt;UiStop[]&gt;(initialStops)   // all stops (+active flag)
+const [order, setOrder]   = useState&lt;string[]&gt;(...)            // manual driver sequence (ids)
+const [peak, setPeak]     = useState(true)                     // Peak traffic ON/OFF
+const [params, setParams] = useState&lt;SolverParams&gt;(DEFAULT_PARAMS)
+const [view, setView]     = useState&lt;ViewMode&gt;(&#39;overlay&#39;)      // Overlay | Manual only | Optimized only
+const [result, setResult] = useState&lt;OptimizeResponse | null&gt;(null)
+const [simMin, setSimMin] = useState&lt;number | null&gt;(null)      // dispatch clock (simulated minutes)</code></pre>
+<p><strong>Derived values are computed, not stored.</strong> Active
+stops are worked out from <code>stops</code> and <code>order</code>:</p>
+<pre class="tsx"><code>const activeStops = useMemo(
+  () =&gt; order.map((id) =&gt; stopById[id]).filter((s) =&gt; s?.active),
+  [order, stopById]
+)</code></pre>
+<p>Storing a separate <code>activeStops</code> state would risk it going
+out of sync. That rule (&quot;store the minimum, derive the rest&quot;) prevents a
+whole class of bugs.</p>
+<p><strong>Auto re-optimise with debounce and
+last-request-wins:</strong></p>
+<pre class="tsx"><code>const runOptimize = useCallback(async () =&gt; {
+  const id = ++requestId.current                  // number this request
+  const { data, fallbackReason } = await optimize({ depot: DEPOT, stops: activeStops,
+                                     manual_order: activeStops.map(s =&gt; s.id), peak_traffic: peak, params })
+  if (id !== requestId.current) return            // a newer request started, so drop this stale answer
+  setResult(data)
+  setBackendOnline(!fallbackReason)
+}, [activeStops, peak, params])
+
+useEffect(() =&gt; {
+  const t = setTimeout(runOptimize, 350)          // debounce: wait until the user pauses
+  return () =&gt; clearTimeout(t)                    // a new change cancels the pending call
+}, [runOptimize])</code></pre>
+<p>Without the debounce, dragging a slider fires dozens of requests per
+second. Without the request counter, a slow old response could arrive
+<em>after</em> a fast new one and overwrite it.</p>
+<p><strong>Automatic fallback (<code>lib/api.ts</code>):</strong></p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span> {</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> r <span class="op">=</span> <span class="cf">await</span> <span class="fu">fetchWithTimeout</span>(<span class="st">&#39;/api/optimize&#39;</span><span class="op">,</span> {<span class="op">...</span>}<span class="op">,</span> <span class="dv">30000</span>)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span>r<span class="op">.</span><span class="at">ok</span>) <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">Error</span>(<span class="vs">`HTTP </span><span class="sc">${</span>r<span class="op">.</span><span class="at">status</span><span class="sc">}</span><span class="vs">`</span>)</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> { data<span class="op">:</span> <span class="cf">await</span> r<span class="op">.</span><span class="fu">json</span>() }</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>} <span class="cf">catch</span> (err) {</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> { data<span class="op">:</span> <span class="fu">optimizeLocally</span>(req)<span class="op">,</span> fallbackReason<span class="op">:</span> <span class="bu">String</span>(err) }   <span class="co">// lib/solver.ts</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><code>optimizeLocally()</code> is a line-by-line TypeScript port of
+the Python solver. It even has its own seeded random generator
+(Mulberry32), so results are reproducible in the browser too.</p>
+<h4 id="5d-the-map-and-polyline-rendering-componentsmapviewtsx">5d. The
+map and polyline rendering (<code>components/MapView.tsx</code>)</h4>
+<pre class="tsx"><code>&lt;MapContainer center={[12.919, 77.537]} zoom={13} className=&quot;h-full w-full&quot;&gt;
+  &lt;TileLayer url=&quot;https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png&quot; attribution=&quot;© OpenStreetMap contributors&quot; /&gt;
+  &lt;ClickCatcher onClick={onMapClick} /&gt;                {/* useMapEvents → add custom stop */}
+
+  {view !== &#39;optimized&#39; &amp;&amp; &lt;Polyline positions={manualLine}
+        pathOptions={{ color: &#39;#ef4444&#39;, weight: 4, dashArray: &#39;10 10&#39; }} /&gt;}   {/* red dashed */}
+  {view !== &#39;manual&#39;    &amp;&amp; &lt;Polyline positions={optLine}
+        pathOptions={{ color: &#39;#10b981&#39;, weight: 5 }} /&gt;}                      {/* solid green */}
+
+  {stops.map(s =&gt; &lt;Marker key={s.id} position={[s.lat, s.lng]} icon={pinIcon(s.label, ...)}
+                          eventHandlers={{ click: () =&gt; onToggleStop(s.id) }} /&gt;)}
+&lt;/MapContainer&gt;</code></pre>
+<p>The polyline points come from the backend:</p>
+<pre class="tsx"><code>const manualLine = result?.manual_geometry    ?? result?.routes.manual.coords  ?? []
+const optLine    = result?.optimized_geometry ?? result?.routes.quantum.coords ?? []</code></pre>
+<p>With OSRM geometry this is about 1,900 and 1,250 points that follow
+real roads. Without it, <code>??</code> falls back to the 12 stop
+coordinates (straight lines). One line of code handles both cases.</p>
+<p>Other details worth noticing:</p>
+<ul>
+<li><strong>Numbered pins</strong> use <code>L.divIcon</code> with HTML
+(<code>&lt;div class=&quot;pin&quot;&gt;3&lt;/div&gt;</code>) instead of image
+files. The icons are cached in a <code>Map</code> so React re-renders
+don&#39;t create thousands of icon objects.</li>
+<li><strong>Hotspot circles</strong> are <code>&lt;Circle&gt;</code>
+elements with radius <code>radius_km × 1000</code> metres, shown only
+when <code>peak</code> is true.</li>
+</ul>
+<h4 id="5e-the-requestanimationframe-van-dispatch-simulation">5e. The
+<code>requestAnimationFrame</code> van dispatch simulation</h4>
+<p>This happens in two parts.</p>
+<p><strong>Part 1: a clock (<code>App.tsx</code>).</strong>
+<code>requestAnimationFrame</code> calls your function right before the
+browser&#39;s next screen repaint, about 60 times per second, and it pauses
+automatically in background tabs. Each frame advances a
+<em>simulated</em> clock:</p>
+<pre class="tsx"><code>useEffect(() =&gt; {
+  if (!simRunning || !maxMin) return
+  let raf = 0, last = performance.now()
+  let current = simMinRef.current ?? 0                 // resume from pause
+  const tick = (now: number) =&gt; {
+    const dt = Math.min(0.1, (now - last) / 1000)      // real seconds since last frame (capped)
+    last = now
+    current = Math.min(maxMin, current + (dt * maxMin) / SIM_SECONDS)   // 14 s for the slower van
+    setSimMin(current)                                 // React re-renders with new van positions
+    if (current &gt;= maxMin) setSimRunning(false)
+    else raf = requestAnimationFrame(tick)             // schedule the next frame
+  }
+  raf = requestAnimationFrame(tick)
+  return () =&gt; cancelAnimationFrame(raf)               // cleanup on pause/unmount
+}, [simRunning, maxMin])</code></pre>
+<p>Why it&#39;s built this way:</p>
+<ul>
+<li><strong>Time-based, not frame-based.</strong> We advance by real
+elapsed seconds (<code>dt</code>), so the animation runs at the same
+speed on a 60 Hz laptop and a 120 Hz phone.</li>
+<li><strong><code>Math.min(0.1, …)</code></strong> stops a huge jump if
+the tab was hidden and then returns.</li>
+<li><strong>Cleanup function.</strong> Without
+<code>cancelAnimationFrame</code>, pausing would leave a loop running
+forever. That&#39;s a classic memory and CPU leak.</li>
+</ul>
+<p><strong>Part 2: position from time
+(<code>lib/sim.ts</code>).</strong> <code>vanAt(route, simMin)</code>
+answers &quot;where is the van after <em>x</em> simulated minutes?&quot;:</p>
+<ol type="1">
+<li>Walk through the legs, adding up each leg&#39;s
+<strong>traffic-aware</strong> <code>time_min</code>, until reaching the
+leg the van is currently on. Fraction through the leg:
+<code>f = (simMin − legStart) / leg.time_min</code>.</li>
+<li>Find the point at fraction <code>f</code> of that leg&#39;s <strong>road
+polyline length</strong>. <code>legsOf()</code> precomputes cumulative
+distances along each polyline, memoised in a <code>WeakMap</code>, and
+<code>along()</code> binary-searches them:</li>
+</ol>
+<div class="sourceCode" id="cb45"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">along</span>({ pts<span class="op">,</span> cum }<span class="op">,</span> f) {</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> target <span class="op">=</span> f <span class="op">*</span> cum[cum<span class="op">.</span><span class="at">length</span> <span class="op">-</span> <span class="dv">1</span>]          <span class="co">// how far along this road, in km</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">// binary search: find segment [lo, hi] with cum[lo] ≤ target &lt; cum[hi]</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  …</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">interpolate</span>(pts[lo]<span class="op">,</span> pts[hi]<span class="op">,</span> t)         <span class="co">// smooth position between two road points</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Because each leg takes its traffic-aware time, a van <strong>visibly
+slows down</strong> on congested legs. Because both vans share one
+clock, the race is fair. The <strong>binary search</strong> keeps each
+frame cheap: O(log <em>m</em>) for a leg with <em>m</em> road points,
+instead of scanning all of them 60 times a second.</p>
+<h4 id="5f-run-it">5f. Run it</h4>
+<div class="sourceCode" id="cb46"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run dev        <span class="co"># http://localhost:5173</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build      <span class="co"># type-check (tsc) + production bundle; must finish with zero errors</span></span></code></pre></div>
+<p>Finally, the root <code>start.sh</code> launches both servers at
+once, creating the venv and installing npm packages on the first run.
+Ctrl + C stops both.</p>
+<p>✅ <strong>Final checkpoint:</strong></p>
+<ul>
+<li>the map shows red and green routes on real roads</li>
+<li>the KPI cards show about 16.5 km and 76 min saved</li>
+<li>the header pill reads <strong>FastAPI backend</strong></li>
+<li><strong>Simulate van dispatch</strong> races the two vans</li>
+</ul>
+<hr />
+<h2 id="4-hands-on-experiments-and-vivapresentation-qa">4. Hands-On
+Experiments and Viva/Presentation Q&amp;A</h2>
+<h3 id="experiment-1-add-a-new-permanent-bengaluru-delivery-stop">Experiment
+1: Add a new permanent Bengaluru delivery stop</h3>
+<p><strong>Goal:</strong> understand how data flows through every
+layer.</p>
+<ol type="1">
+<li><p>In <code>backend/optimizer.py</code>, append to
+<code>PRESET_STOPS</code>:</p>
+<div class="sourceCode" id="cb47"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>{<span class="st">&quot;id&quot;</span>: <span class="st">&quot;s11&quot;</span>, <span class="st">&quot;name&quot;</span>: <span class="st">&quot;Girinagar&quot;</span>, <span class="st">&quot;lat&quot;</span>: <span class="fl">12.9420</span>, <span class="st">&quot;lng&quot;</span>: <span class="fl">77.5380</span>},</span></code></pre></div></li>
+<li><p>Mirror it in <code>frontend/src/lib/data.ts</code> (the browser
+fallback has its own copy):</p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode ts"><code class="sourceCode typescript"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>{ id<span class="op">:</span> <span class="st">&#39;s11&#39;</span><span class="op">,</span> name<span class="op">:</span> <span class="st">&#39;Girinagar&#39;</span><span class="op">,</span> lat<span class="op">:</span> <span class="fl">12.942</span><span class="op">,</span> lng<span class="op">:</span> <span class="fl">77.538</span> }<span class="op">,</span></span></code></pre></div></li>
+<li><p>Run <code>pytest -q tests</code>. <strong>One test now
+fails</strong>: <code>test_presets_shape</code> expects exactly 10
+stops. This is a good lesson in how tests encode assumptions. Update the
+test to expect 11.</p></li>
+<li><p>Reload the app. Pin <strong>11</strong> appears. Watch where the
+optimizer slots it into the green route, and notice that the first solve
+takes a few seconds because the new stop set isn&#39;t cached yet.</p></li>
+</ol>
+<p><strong>Questions to answer for yourself:</strong></p>
+<ul>
+<li>Did the savings percentage go up or down? Why?</li>
+<li>Where would a <em>driver</em> naturally put Girinagar, and where
+does the optimizer put it?</li>
+</ul>
+<p><em>Quicker alternative:</em> just <strong>click the map</strong> to
+add custom stops (C1, C2…) without touching code.</p>
+<h3 id="experiment-2-tune-the-cooling-schedule">Experiment 2: Tune the
+cooling schedule</h3>
+<p><strong>Goal:</strong> see the exploration-versus-exploitation
+trade-off with your own eyes.</p>
+<p><strong>Part A: a harder instance.</strong> The 10-stop preset is
+solved within about 4 sweeps, so add 8–10 custom stops by clicking
+around the map first.</p>
+<p><strong>Part B: in the UI</strong>, vary one slider at a time and
+note what happens:</p>
+<table>
+<thead>
+<tr>
+<th>Try</th>
+<th>Watch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Monte-Carlo steps</strong> 20 → 400 → 2000</td>
+<td>Compute time grows roughly linearly. Does the final cost keep
+improving, or plateau?</td>
+</tr>
+<tr>
+<td><strong>Initial tunneling field Γ₀</strong> 0.1 → 3 → 10</td>
+<td>With Γ₀ = 0.1 the violet replica-mean line hugs the green line from
+the start (little exploration). With 10 it stays high for longer.</td>
+</tr>
+<tr>
+<td><strong>Trotter slices</strong> 2 → 12 → 32</td>
+<td>More replicas give a broader search but a slower run.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Part C: as a script</strong> (more scientific). Run several
+seeds and compare averages:</p>
+<div class="sourceCode" id="cb49"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> optimizer <span class="im">as</span> o, random, statistics <span class="im">as</span> st</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> random.Random(<span class="dv">7</span>)</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>stops <span class="op">=</span> [{<span class="st">&quot;id&quot;</span>: <span class="ss">f&quot;x</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">&quot;</span>, <span class="st">&quot;name&quot;</span>: <span class="ss">f&quot;x</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">&quot;</span>, <span class="st">&quot;lat&quot;</span>: <span class="fl">12.88</span> <span class="op">+</span> rng.random()<span class="op">*</span><span class="fl">0.08</span>,</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;lng&quot;</span>: <span class="fl">77.47</span> <span class="op">+</span> rng.random()<span class="op">*</span><span class="fl">0.14</span>} <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">40</span>)]</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> steps <span class="kw">in</span> (<span class="dv">50</span>, <span class="dv">200</span>, <span class="dv">800</span>):</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>    runs <span class="op">=</span> [o.optimize(o.DEPOT, stops, <span class="va">None</span>, <span class="va">True</span>, {<span class="st">&quot;mc_steps&quot;</span>: steps, <span class="st">&quot;seed&quot;</span>: s}, use_osrm<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)]</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>    sqa <span class="op">=</span> [r[<span class="st">&quot;ortools&quot;</span>][<span class="st">&quot;sqa_cost&quot;</span>] <span class="cf">for</span> r <span class="kw">in</span> runs]   <span class="co"># the annealer&#39;s own result, before the hybrid pick</span></span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(steps, <span class="st">&quot;SQA mean&quot;</span>, <span class="bu">round</span>(st.mean(sqa), <span class="dv">2</span>), <span class="st">&quot;best&quot;</span>, <span class="bu">round</span>(<span class="bu">min</span>(sqa), <span class="dv">2</span>),</span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;| OR-Tools&quot;</span>, runs[<span class="dv">0</span>][<span class="st">&quot;ortools&quot;</span>][<span class="st">&quot;cost&quot;</span>])</span></code></pre></div>
+<p>Sample output (40 stops, offline cost model):</p>
+<pre><code>50  SQA mean 269.54 best 264.12 | OR-Tools 259.851
+200 SQA mean 266.13 best 259.85 | OR-Tools 259.851
+800 SQA mean 261.63 best 259.85 | OR-Tools 259.851</code></pre>
+<blockquote>
+<p>⚠️ <strong>Gotcha:</strong> use <code>ortools.sqa_cost</code>,
+<strong>not</strong> <code>routes.quantum.cost</code>. The quantum route
+is the <em>hybrid</em> result. Whenever OR-Tools wins,
+<code>routes.quantum.cost</code> is OR-Tools&#39; cost, and every row would
+print the same number, hiding the annealer&#39;s behaviour completely.</p>
+</blockquote>
+<p>More sweeps means a lower average cost, and at 200+ sweeps the best
+seed reaches the OR-Tools solution. Plot mean cost against steps and you
+have a real <strong>convergence study</strong>, which is excellent
+material for a report.</p>
+<h3 id="experiment-3-test-the-offline-fallbacks">Experiment 3: Test the
+offline fallbacks</h3>
+<p><strong>Goal:</strong> prove that the system degrades gracefully.</p>
+<ol type="1">
+<li><p><strong>OSRM off.</strong> Restart the backend with the network
+disabled:</p>
+<div class="sourceCode" id="cb51"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="va">QROUTE_OSRM</span><span class="op">=</span>0 <span class="ex">uvicorn</span> main:app <span class="at">--reload</span> <span class="at">--port</span> 8000</span></code></pre></div>
+<p>The Solver benchmark note now says <em>&quot;OSRM unreachable — using the
+offline fallback…&quot;</em>, the map legend says <em>Straight-line legs
+(offline)</em>, and the routes become straight lines. Compare the
+numbers: the Haversine model gives about 35% savings, versus 30% with
+real roads. <strong>Why are they different?</strong> (Hint: the 1.35
+circuity factor is an average. Some real roads are much more winding
+than others.)</p></li>
+<li><p><strong>Backend off.</strong> Stop uvicorn entirely (Ctrl + C).
+Within about 10 s the header pill turns amber, <strong>Browser
+fallback</strong>, and every slider still works. The TypeScript solver
+in <code>lib/solver.ts</code> has taken over.</p></li>
+<li><p>Restart the backend normally. The pill turns green again with no
+page refresh.</p></li>
+</ol>
+<hr />
+<h3 id="viva-and-judge-qa-six-questions-youll-almost-certainly-get">Viva
+and judge Q&amp;A: six questions you&#39;ll almost certainly get</h3>
+<p><strong>Q1. &quot;Is this actually quantum computing?&quot;</strong></p>
+<blockquote>
+<p>No, and we&#39;re careful to say so. It&#39;s
+<strong>quantum-inspired</strong>. We run Simulated Quantum Annealing on
+a classical CPU using the Path-Integral Monte Carlo method: the
+Suzuki–Trotter decomposition maps a quantum system with a transverse
+field onto P = 12 coupled classical replicas. We borrow the
+<em>tunnelling</em> behaviour, meaning replicas exploring independently
+while the field Γ is strong and then condensing as it decays, as a
+search strategy. The problem is formulated as a QUBO/Ising model, so the
+same formulation could be sent to a real quantum annealer, but our
+results come from classical simulation.</p>
+</blockquote>
+<p><strong>Q2. &quot;Why not just use greedy, or just use
+OR-Tools?&quot;</strong></p>
+<blockquote>
+<p>Greedy is instant but myopic. It never revisits a choice, so it
+strands distant stops until the end. On our data it&#39;s 37% longer in
+distance than the best route (52.0 vs 38.1 km). On random 20–60-stop
+instances it was 14–27% above the best known solution, and our SQA cut
+that gap by 82–98%. OR-Tools is excellent, which is exactly why we use
+it as an <strong>independent validator</strong>. In our tests, OR-Tools
+with a 200 ms limit beat SQA on 60 stops while SQA beat it on 40, so
+they&#39;re complementary. The hybrid returns whichever is cheaper. SQA also
+gives us something OR-Tools doesn&#39;t: an interpretable, tunable search
+(Γ₀, replicas, traffic weight) whose QUBO form transfers to quantum
+hardware.</p>
+</blockquote>
+<p><strong>Q3. &quot;How do you know your route is actually good, or
+optimal?&quot;</strong></p>
+<blockquote>
+<p>Three ways:</p>
+<ol type="1">
+<li>On the 10-stop preset, OR-Tools&#39; Guided Local Search finds the
+<strong>identical</strong> route, a 0.00% gap.</li>
+<li>With 10 stops there are 1,814,400 possible tours, few enough that
+brute force is feasible as a cross-check.</li>
+<li>Our pytest suite asserts invariants on every run: each route starts
+and ends at the depot, visits every stop exactly once, the quantum cost
+is never worse than greedy or manual, and the best-cost curve never
+increases.</li>
+</ol>
+<p>All five seeds we tried converged to the same tour.</p>
+</blockquote>
+<p><strong>Q4. &quot;Your real road data is directional, with one-way
+streets. Why did you average it?&quot;</strong></p>
+<blockquote>
+<p>Our 2-opt move reverses a segment of the route, and its O(1) delta
+formula assumes that reversing a leg doesn&#39;t change its cost. The
+replica-overlap term also compares <strong>undirected</strong> edges.
+Averaging A→B and B→A makes the instance symmetric, so both assumptions
+hold. The trade-off is that a leg&#39;s cost can be slightly off when the
+two directions differ a lot. The proper fix is an asymmetric-TSP
+formulation (directed edges, Or-opt-style moves that don&#39;t reverse, an
+&quot;asymmetric&quot; OR-Tools model). That&#39;s listed as future work.</p>
+</blockquote>
+<p><strong>Q5. &quot;What&#39;s the time complexity of your algorithm, and how
+does it scale?&quot;</strong></p>
+<blockquote>
+<p>Building the cost model is O(N²) pairs, times the hotspot sampling.
+Each SQA sweep proposes 2n moves on each of P replicas, and each
+proposal&#39;s cost change is O(1) thanks to delta evaluation and set
+lookups. Applying an accepted move is O(n) (list reversal or
+re-insertion). So one sweep is O(P·n) evaluations plus O(P·n²) in the
+worst case for accepted moves, and the total is O(steps · P · n²) worst
+case. Measured: about 245 ms for 10 stops, 1.1 s for 40 and 1.8 s for 60
+with 400 sweeps in pure Python. To scale, we&#39;d use neighbour lists (only
+propose moves between nearby stops), run the replicas in parallel, and
+move the inner loop to Numba or Rust.</p>
+</blockquote>
+<p><strong>Q6. &quot;What does the transverse field Γ actually do in your
+code, and what happens if Γ₀ is too high or too low?&quot;</strong></p>
+<blockquote>
+<p>Γ sets the replica coupling J⊥ = −(PT/2)·ln tanh(Γ/PT).</p>
+<ul>
+<li><strong>Large Γ:</strong> tanh ≈ 1, so J⊥ ≈ 0. The replicas are
+uncoupled and explore different routes freely, including uphill moves.
+That&#39;s the &quot;tunnelling&quot; phase.</li>
+<li><strong>Γ decays:</strong> J⊥ grows and rewards replicas for sharing
+edges, pulling them onto one consensus route.</li>
+</ul>
+<p>If Γ₀ is <strong>too low</strong>, the replicas are locked together
+from the start and the method degenerates into ordinary local search
+that can get stuck. If Γ₀ is <strong>too high</strong>, the search
+wastes most of its sweeps wandering randomly, and the cooling phase may
+be too short to settle. You can see both effects live: the violet &quot;Mean
+of Trotter replicas&quot; line in the convergence chart either hugs the green
+best line (Γ₀ too low) or stays high for most of the run (Γ₀ high). We
+use Γ₀ = 3 × the mean leg cost with an exponential decay to 0.001.</p>
+</blockquote>
+<hr />
+<h3 id="where-to-go-next">Where to go next</h3>
+<ul>
+<li><strong>Multiple vans (CVRP):</strong> add vehicle capacity, and
+moves that swap stops <em>between</em> routes.</li>
+<li><strong>Delivery time windows:</strong> penalise arriving outside a
+customer&#39;s slot.</li>
+<li><strong>Live traffic:</strong> replace the Gaussian hotspot model
+with real speed data.</li>
+<li><strong>Read the source papers:</strong>
+<ul>
+<li>Martoňák, Santoro &amp; Tosatti, <em>&quot;Quantum annealing of the
+traveling-salesman problem&quot;</em>, Phys. Rev. E 70, 057701 (2004)</li>
+<li>Lucas, <em>&quot;Ising formulations of many NP problems&quot;</em>, Frontiers
+in Physics 2:5 (2014)</li>
+</ul></li>
+</ul>
+<blockquote>
+<p><strong>Final advice:</strong> in your presentation, the strongest
+thing you can do is show that you <em>understand the trade-offs</em>.
+Why a heuristic and not brute force; why validate with OR-Tools; what
+you simplified (symmetric matrix, synthetic congestion) and how you&#39;d
+fix it. Examiners reward honesty and depth far more than buzzwords.</p>
+</blockquote>
+</body>
+</html>
